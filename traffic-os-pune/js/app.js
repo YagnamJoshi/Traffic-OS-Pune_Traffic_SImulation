@@ -114,6 +114,12 @@ function initializeControls() {
         });
     }
 
+    document.querySelectorAll("button").forEach(button => {
+    if (!button.hasAttribute("type")) {
+        button.type = "button";
+    }
+    });
+
     // highlight the default page in the sidebar
     document.querySelector('.sidebar [data-page="simulation"]')?.classList.add("active");
 }

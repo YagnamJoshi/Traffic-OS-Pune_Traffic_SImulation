@@ -468,43 +468,70 @@ export function priorityPreemption() {
 
 
 function roundRobinTick() {
-    const runningTid = state.scheduler.currentThread;
-    if (!runningTid) return;
-
     quantumTimer++;
 
-    const quantum = Math.max(
+    const quantumTicks = Math.max(
         1,
-        Math.ceil(Number(state.scheduler.timeQuantum || 10) / 10)
+        Math.ceil(state.scheduler.timeQuantum / 10)
     );
 
-    if (quantumTimer < quantum) return;
+    if (quantumTimer < quantumTicks) return;
 
     quantumTimer = 0;
 
+    const runningTid = state.scheduler.currentThread;
+    if (!runningTid) return;
+
     const runningThread = getThread(runningTid);
 
-    if (!runningThread ||
-        runningThread.state !== THREAD_STATES.RUNNING) {
+    if (
+        !runningThread ||
+        runningThread.state !== THREAD_STATES.RUNNING
+    ) {
         state.scheduler.currentThread = null;
         return;
     }
 
-    runningThread.state = THREAD_STATES.READY;
-    rrLastThread = runningTid;
+    const readyThreads = state.scheduler.readyQueue.filter(
+        tid => {
+            const thread = getThread(tid);
+            return thread && thread.state === THREAD_STATES.READY;
+        }
+    );
 
-    rebuildQueues();
-
-    const nextTid = selectRoundRobin();
-
-    // A single runnable thread can keep the CPU.
-    if (!nextTid || nextTid === runningTid) {
-        runningThread.state = THREAD_STATES.RUNNING;
-        state.scheduler.currentThread = runningTid;
+    if (readyThreads.length === 0) {
         return;
     }
 
-    contextSwitch(nextTid);
+    // Rotate through eligible threads instead of always
+    // selecting the first thread in the original array.
+    const orderedThreads = state.threads.filter(
+        thread =>
+            thread.state === THREAD_STATES.READY ||
+            thread.tid === runningTid
+    );
+
+    const currentIndex = orderedThreads.findIndex(
+        thread => thread.tid === runningTid
+    );
+
+    let nextTid = null;
+
+    for (let offset = 1; offset < orderedThreads.length; offset++) {
+        const index =
+            (currentIndex + offset) % orderedThreads.length;
+
+        const candidate = orderedThreads[index];
+
+        if (candidate.state === THREAD_STATES.READY) {
+            nextTid = candidate.tid;
+            break;
+        }
+    }
+
+    if (nextTid) {
+        contextSwitch(nextTid);
+    }
 }
 
 
@@ -591,29 +618,29 @@ function randomWaitingBehaviour() {
  *****************************************************************/
 
 function randomBlockingBehaviour() {
-
     state.threads.forEach(thread => {
-
         if (
-            thread.state ===
-            THREAD_STATES.RUNNING &&
+            thread.state === THREAD_STATES.RUNNING &&
             Math.random() < 0.001
         ) {
+            thread.state = THREAD_STATES.BLOCKED;
 
-            thread.state =
-                THREAD_STATES.BLOCKED;
+            thread.simulatedBlock = true;
+            thread.blockTicks = 0;
+
+            if (state.scheduler.currentThread === thread.tid) {
+                state.scheduler.currentThread = null;
+            }
 
             generateEvent(
                 "THREAD",
                 thread.pid,
-                `${thread.tid} blocked`,
-                "Waiting for resource lock.",
+                `${thread.tid} temporarily blocked`,
+                "Simulated I/O or resource wait.",
                 "Synchronization"
             );
         }
-
     });
-
 }
 
 /*****************************************************************
@@ -673,18 +700,56 @@ export function explainCurrentScheduling() {
  * MAIN SCHEDULER TICK
  *****************************************************************/
 
+function recoverSimulatedBlockedThreads() {
+    state.threads.forEach(thread => {
+        if (thread.state !== THREAD_STATES.BLOCKED) {
+            return;
+        }
 
+        // This applies only to randomly simulated blocking.
+        // Do not use it to bypass actual resource-lock waits.
+        if (thread.simulatedBlock === true) {
+            thread.blockTicks = (thread.blockTicks || 0) + 1;
+
+            if (thread.blockTicks >= 30) {
+                thread.state = THREAD_STATES.READY;
+                thread.simulatedBlock = false;
+                thread.blockTicks = 0;
+
+                generateEvent(
+                    "THREAD",
+                    thread.pid,
+                    `${thread.tid} resumed`,
+                    "Simulated blocking interval completed.",
+                    "Thread Scheduling"
+                );
+            }
+        }
+    });
+}
+function validateRunningThread() {
+    const tid = state.scheduler.currentThread;
+
+    if (!tid) return;
+
+    const thread = getThread(tid);
+
+    if (
+        !thread ||
+        thread.state !== THREAD_STATES.RUNNING
+    ) {
+        state.scheduler.currentThread = null;
+        quantumTimer = 0;
+    }
+}
 export function schedulerTick() {
     longTermScheduler();
     mediumTermScheduler();
 
-    // Clear a stale CPU assignment when its thread
-    // has blocked, terminated, or stopped running.
-    if (!isRunnableThread(state.scheduler.currentThread)) {
-        state.scheduler.currentThread = null;
-        quantumTimer = 0;
-    }
+    recoverSimulatedBlockedThreads();
+    randomWaitingBehaviour();
 
+    validateRunningThread();
     rebuildQueues();
 
     if (!state.scheduler.currentThread) {
@@ -697,16 +762,8 @@ export function schedulerTick() {
 
     priorityPreemption();
 
-    // Record the thread that actually received this tick.
-    const runningTid = isRunnableThread(
-        state.scheduler.currentThread
-    ) ? state.scheduler.currentThread : null;
-
-    recordExecution(runningTid);
-
     updateRunningThread();
 
-    randomWaitingBehaviour();
     randomBlockingBehaviour();
 
     if (
@@ -716,12 +773,10 @@ export function schedulerTick() {
         roundRobinTick();
     }
 
-    // Keep displayed queues synchronized with new states.
+    validateRunningThread();
     rebuildQueues();
-
     updateCPUUtilization();
 }
-
 
 /*****************************************************************
  * QUEUE INFO FOR UI

@@ -245,24 +245,38 @@ function renderScheduler() {
  ********************************************************************/
 
 function renderProcesses() {
-
     if (!ui.processTable) return;
-
-    ui.processTable.innerHTML = state.processes.map(process => `
-        <tr>
-            <td>${process.pid}</td>
-            <td>${process.name}</td>
-            <td>${process.state}</td>
-            <td>${process.priority}</td>
-            <td>${process.threads.length}</td>
-            <td>${process.cpuUsage}</td>
-            <td>
-                <button class="btn-small" data-action="priority-down" data-pid="${process.pid}">-</button>
-                <button class="btn-small" data-action="priority-up" data-pid="${process.pid}">+</button>
-                <button class="btn-small btn-danger" data-action="kill-process" data-pid="${process.pid}">Kill</button>
-            </td>
-        </tr>
-    `).join("");
+    const tbody = ui.processTable;
+    const escape = value => String(value ?? "").replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    const live = new Set(state.processes.map(p => String(p.pid)));
+    for (const tr of [...tbody.querySelectorAll("tr[data-process-pid]")]) {
+        if (!live.has(tr.dataset.processPid)) tr.remove();
+    }
+    const existing = new Map([...tbody.querySelectorAll("tr[data-process-pid]")]
+        .map(tr => [tr.dataset.processPid, tr]));
+    for (const process of state.processes) {
+        const pid = String(process.pid);
+        let tr = existing.get(pid);
+        if (!tr) {
+            tr = document.createElement("tr");
+            tr.dataset.processPid = pid;
+            tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td><td></td><td>
+              <button type="button" class="btn-small" data-action="priority-down">-</button>
+              <button type="button" class="btn-small" data-action="priority-up">+</button>
+              <button type="button" class="btn-small btn-danger" data-action="kill-process">Kill</button>
+            </td>`;
+            tr.querySelectorAll("[data-action]").forEach(btn => btn.dataset.pid = pid);
+            tbody.appendChild(tr);
+        }
+        const values = [pid, process.name, process.state, process.priority,
+            process.threads?.length ?? 0, process.cpuUsage ?? 0];
+        [...tr.cells].slice(0, 6).forEach((td, index) => {
+            const value = String(values[index] ?? "");
+            if (td.textContent !== value) td.textContent = value;
+        });
+    }
 }
 
 /********************************************************************

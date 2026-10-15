@@ -1,97 +1,64 @@
-const CACHE_NAME = "trafficos-v12";
+/* TrafficOS — Service Worker
+   Network-first for application files.
+   Cached assets are used when offline.
+*/
 
-const FILES_TO_CACHE = [
+const CACHE_NAME = "trafficos-v14";
 
-    "./",
-    "./index.html",
+self.addEventListener("install", event => {
+    self.skipWaiting();
+});
 
-    "./css/style.css",
+self.addEventListener("activate", event => {
+    event.waitUntil(
+        (async () => {
+            const names = await caches.keys();
 
-    "./js/app.js",
-    "./js/state.js",
-    "./js/processManager.js",
-    "./js/scheduler.js",
-    "./js/memoryManager.js",
-    "./js/ipcManager.js",
-    "./js/traffic.js",
-    "./js/simulation.js",
-    "./js/ui.js",
-    "./js/developer.js",
-    "./js/processHub.js",
-    "./js/schedulerLab.js",
-    "./js/memoryLab.js",
-    "./js/ipcCenter.js",
-    "./js/deadlockCenter.js",
-    "./js/eventConsole.js",
-    "./js/osConcepts.js"
-];
+            await Promise.all(
+                names
+                    .filter(name =>
+                        name.startsWith("trafficos-") &&
+                        name !== CACHE_NAME
+                    )
+                    .map(name => caches.delete(name))
+            );
 
-self.addEventListener(
-    "install",
-    event => {
+            await self.clients.claim();
+        })()
+    );
+});
 
-        event.waitUntil(
+self.addEventListener("fetch", event => {
+    const request = event.request;
 
-            caches.open(CACHE_NAME)
-                .then(cache => {
-
-                    return cache.addAll(
-                        FILES_TO_CACHE
-                    );
-
-                })
-        );
-
+    if (
+        request.method !== "GET" ||
+        new URL(request.url).origin !== self.location.origin
+    ) {
+        return;
     }
-);
 
-self.addEventListener(
-    "fetch",
-    event => {
+    event.respondWith(
+        (async () => {
+            const cache = await caches.open(CACHE_NAME);
 
-        event.respondWith(
+            try {
+                const response = await fetch(request, {
+                    cache: "no-cache"
+                });
 
-            caches.match(
-                event.request
-            )
-            .then(response => {
+                if (response.ok) {
+                    await cache.put(request, response.clone());
+                }
 
-                return (
-                    response ||
-                    fetch(event.request)
-                );
+                return response;
+            } catch (error) {
+                const cached = await cache.match(request);
 
-            })
-        );
+                if (cached) return cached;
 
-    }
-);
-
-self.addEventListener(
-    "activate",
-    event => {
-
-        event.waitUntil(
-
-            caches.keys()
-                .then(names => {
-
-                    return Promise.all(
-
-                        names
-                            .filter(
-                                name =>
-                                name !== CACHE_NAME
-                            )
-                            .map(
-                                name =>
-                                caches.delete(name)
-                            )
-
-                    );
-
-                })
-        );
-
-    }
-);
+                throw error;
+            }
+        })()
+    );
+});

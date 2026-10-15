@@ -1,3 +1,5 @@
+import { state } from "./state.js";
+
 
 /* =====================================================
    TrafficOS — Process Control Center
@@ -49,51 +51,21 @@ function findProcessTable() {
 }
 
 function readProcessRows() {
-  const table = findProcessTable();
-  processHub.table = table;
-
-  if (!table) {
-    processHub.rows = [];
-    return;
-  }
-
-  const headers = [...table.querySelectorAll("thead th")]
-    .map(th => th.textContent.trim().toLowerCase());
-
-  const data = [...table.querySelectorAll("tbody tr")]
-    .filter(tr => tr.querySelectorAll("td").length > 0)
-    .map(tr => {
-      const cells = [...tr.querySelectorAll("td")]
-        .map(td => td.textContent.trim());
-
-      const lookup = (...names) => {
-        const index = headers.findIndex(h =>
-          names.some(name => h.includes(name))
-        );
-        return index >= 0 ? cells[index] : "";
-      };
-
-      const pid = lookup("pid", "process id") || cells[0];
-      const name = lookup("name", "process") ||
-                   cells[1] || pid;
-      const stateText = lookup("state", "status") ||
-                        cells.find(c =>
-                          /running|ready|waiting|blocked|terminated|new/i
-                            .test(c)
-                        ) || "";
-
-      return {
-        pid,
-        name,
-        state: normalizeState(stateText),
-        originalState: stateText || "Unknown",
-        cells,
-        headers,
-        element: tr
-      };
-    });
-
-  processHub.rows = data;
+  processHub.table = findProcessTable();
+  const tbody = document.getElementById("processTableBody");
+  const elements = new Map([...tbody?.querySelectorAll("tr[data-process-pid]") || []]
+    .map(tr => [tr.dataset.processPid, tr]));
+  processHub.rows = state.processes.map(process => ({
+    pid: String(process.pid),
+    name: process.name,
+    state: normalizeState(process.state),
+    originalState: process.state,
+    process,
+    cells: [process.pid, process.name, process.state, process.priority,
+      process.threads?.length ?? 0, process.cpuUsage ?? 0].map(String),
+    headers: ["PID", "Name", "State", "Priority", "Threads", "CPU"],
+    element: elements.get(String(process.pid)) || null
+  }));
 }
 
 function processStateColor(state) {
@@ -180,7 +152,7 @@ function applyProcessFilters() {
 
     const show = matchesQuery && matchesState;
 
-    row.element.style.display = show ? "" : "none";
+    if (row.element) row.element.style.display = show ? "" : "none";
 
     if (show) visible++;
   }
@@ -194,6 +166,7 @@ function applyProcessFilters() {
 
   // Add accessible inspection controls to the existing rows.
   for (const row of processHub.rows) {
+    if (!row.element) continue;
     row.element.classList.add("ph-inspectable");
     row.element.tabIndex = 0;
     row.element.setAttribute("role", "button");
@@ -234,19 +207,26 @@ function inspectProcess(pid) {
 
   processHub.selectedPID = pid;
 
-  const properties = row.cells.map((value, index) => {
-    const label = row.headers[index] ||
-                  `Column ${index + 1}`;
+  const process = row.process;
+  const pcb = process.pcb || {};
+  const details = [
+    ["PID", process.pid], ["Process name", process.name],
+    ["Type", process.type], ["State", process.state],
+    ["Priority", process.priority], ["Thread count", process.threads?.length ?? 0],
+    ["CPU usage", process.cpuUsage ?? 0],
+    ["Program counter", pcb.programCounter],
+    ["Memory base", pcb.memoryBase], ["Memory limit", pcb.memoryLimit],
+    ["CPU time", pcb.cpuTime], ["Wait time", pcb.waitTime],
+    ["Turnaround time", pcb.turnaroundTime],
+    ["Created at", pcb.createdAt ?? process.createdAt],
+    ...Object.entries(pcb.registers || {}).map(([key, value]) => ["Register " + key.toUpperCase(), value])
+  ];
+  const properties = details.map(([label, value]) => `
+    <div class="ph-property"><span>${processEscape(label)}</span>
+    <strong>${processEscape(value == null ? "Not assigned" : value)}</strong></div>
+  `).join("");
 
-    return `
-      <div class="ph-property">
-        <span>${processEscape(label)}</span>
-        <strong>${processEscape(value)}</strong>
-      </div>
-    `;
-  }).join("");
-
-  inspector.innerHTML = `
+  const nextMarkup = `
     <div class="ph-inspector-heading">
       <div>
         <span class="ph-kicker">PROCESS DETAILS</span>
@@ -266,6 +246,7 @@ function inspectProcess(pid) {
       <p>${getStateExplanation(row.state)}</p>
     </div>
   `;
+  if (inspector.innerHTML !== nextMarkup) inspector.innerHTML = nextMarkup;
 }
 
 function getStateExplanation(state) {
@@ -475,6 +456,7 @@ function initializeProcessHub() {
 
   // Delegated handler survives table rerenders.
   page.addEventListener("click", event => {
+    if (event.target.closest("[data-action]")) return;
     const row = event.target.closest("tbody tr");
     if (!row || row.closest("#processHub")) return;
 
@@ -501,36 +483,14 @@ function initializeProcessHub() {
     }
   });
 
-  // Watch only the existing process table's body.
-  // Avoid observing our own dashboard updates.
-  function attachTableObserver() {
-    const table = findProcessTable();
-
-    if (table === processHub.table &&
-        processHub.observer) return;
-
-    processHub.observer?.disconnect();
-    processHub.table = table;
-
-    if (table) {
-      processHub.observer = new MutationObserver(
-        scheduleProcessRefresh
-      );
-
-      processHub.observer.observe(table, {
-        childList: true,
-        subtree: true,
-        characterData: true
-      });
+  // Read the simulation state periodically; no DOM mutation feedback loop.
+  scheduleProcessRefresh();
+  setInterval(() => {
+    if (document.getElementById("page-processes")?.classList.contains("active")) {
+      scheduleProcessRefresh();
     }
+  }, 250);
 
-    scheduleProcessRefresh();
-  }
-
-  attachTableObserver();
-
-  // Reconnect if the application replaces the table.
-  setInterval(attachTableObserver, 1500);
 }
 
 if (document.readyState === "loading") {

@@ -143,6 +143,7 @@ export function createProcess({
 
     process.state =
         PROCESS_STATES.READY;
+    if (process.pcb) process.pcb.state = PROCESS_STATES.READY;
 
     generateEvent(
         "PROCESS",
