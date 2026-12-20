@@ -1,380 +1,361 @@
+<div align="center">
+
 # 🚦 TrafficOS Pune
-### An Interactive Operating Systems & Traffic Management Simulator
 
-**TrafficOS Pune** is an interactive, browser-based educational simulator that demonstrates fundamental **Operating System concepts through a virtual urban traffic management environment inspired by Pune, India**.
+### A Smart City Operating System Simulator
 
-The project connects OS theory with a practical scenario: coordinating traffic junctions, vehicles, emergency events, and city services using simulated processes, CPU scheduling, memory allocation, inter-process communication, and deadlock management.
+An interactive browser-based simulation that transforms operating system concepts into a virtual urban traffic network, demonstrating how processes, resources, scheduling and communication interact within a shared system.
 
-Rather than presenting OS algorithms as isolated textbook examples, TrafficOS allows users to observe how these concepts interact within a dynamic traffic-control system.
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?style=for-the-badge&logo=github&logoColor=white)
 
----
-
-## 🌐 Live Demo
-
-**[Launch TrafficOS Pune](https://YagnamJoshi.github.io/REPOSITORY-NAME/)**
-
-> Replace `REPOSITORY-NAME` with the actual GitHub repository name after deployment.
-
-## 🎯 Project Objectives
-
-The primary goal of TrafficOS Pune is to make Operating System concepts easier to understand through interactive visualization and experimentation.
-
-The project aims to:
-
-- Demonstrate OS concepts through a real-world-inspired traffic scenario.
-- Simulate process creation, execution, suspension, and termination.
-- Visualize CPU scheduling and context switching.
-- Explore memory allocation and fragmentation.
-- Demonstrate communication between simulated processes.
-- Explain deadlock detection, prevention, avoidance, and recovery.
-- Record simulation activity through an event logging console.
-- Provide a responsive, accessible learning interface.
+</div>
 
 ---
 
-## ✨ Key Features
+## Overview
 
-### 🗺️ Interactive Pune Traffic Simulation
+TrafficOS Pune is an educational operating system simulator that uses an urban traffic network as a visual analogy for computer system resource management.
 
-A dynamic traffic simulation featuring Pune-inspired junctions, roads, vehicles, and transportation services.
+Instead of demonstrating operating system algorithms independently, TrafficOS integrates process management, CPU scheduling, memory allocation, inter-process communication and deadlock handling into a shared interactive simulation.
 
-**Features include:**
-- Interactive traffic map and junction inspection.
-- Vehicle movement and traffic visualization.
-- Start, pause, and reset controls.
-- Adjustable simulation speeds.
-- Emergency and rush-hour scenarios.
-- Simulated process failures.
-- Fullscreen map viewing.
+The virtual city is inspired by Pune's road network and represents traffic junctions, vehicles and shared infrastructure as components of an operating system.
 
-The traffic environment provides the practical context for the operating-system modules.
+The project is implemented using vanilla JavaScript, HTML and CSS, without requiring a backend server or external application framework.
 
-### ⚙️ Process Management
+## Operating System Concepts
 
-Simulated traffic controllers and coordination services are represented as processes.
+| Operating System Concept | TrafficOS Representation |
+|---|---|
+| Process | Traffic junction controller or system operation |
+| CPU scheduling | Prioritization of competing processes |
+| Memory allocation | Simulated allocation of system resources |
+| Inter-process communication | Communication between junction controllers |
+| Deadlock | Circular dependency involving shared signal locks |
+| Priority preemption | Emergency vehicle prioritization |
+| Fault handling | Junction controller failure and recovery |
+| Process termination | Resource and lock release |
 
-**Features include:**
-- Process Control Block (PCB) information.
+---
+
+## Features
+
+### Interactive Traffic Simulation
+
+- Canvas-based virtual traffic network.
+- Multiple Pune-inspired traffic junctions.
+- Simulated cars, buses, autos and emergency vehicles.
+- Adjustable simulation speed.
+- Traffic congestion and emergency scenarios.
+- Live simulation statistics.
+- Event monitoring.
+
+### Process Management
+
 - Process creation and termination.
-- Process state visualization.
-- Thread information.
-- Process priorities and CPU usage.
-- Process inspection and monitoring.
+- Process control block representation.
+- Process and thread management.
+- Interactive priority adjustment.
+- Process lifecycle visualization.
+- Fault injection and recovery.
+- Resource reclamation.
 
-This module helps demonstrate how an operating system organizes and manages active processes.
+### CPU Scheduling
 
-### 🧠 CPU Scheduling
+The simulator demonstrates multiple scheduling algorithms:
 
-A scheduling module demonstrates how simulated CPU time is allocated among runnable threads.
+| Algorithm | Description |
+|---|---|
+| First Come First Served (FCFS) | Executes processes in arrival order |
+| Round Robin (RR) | Distributes processing time using a time quantum |
+| Priority Scheduling | Prioritizes processes according to their assigned priority |
 
-**Supported algorithms:**
-- First Come, First Served (FCFS)
-- Round Robin
-- Priority Scheduling
+Users can switch scheduling algorithms during the simulation and observe changes in execution behavior.
 
-**Additional concepts:**
-- Ready, waiting, and blocked queues.
-- Context switching.
-- Scheduling decisions.
-- CPU utilization.
-- Execution history visualization.
-- Long-term, medium-term, and short-term scheduling concepts.
+### Memory Management
 
-### 💾 Memory Management
+Interactive memory allocation using:
 
-An interactive memory management module explores allocation strategies and memory usage.
-
-**Supported strategies:**
-- First Fit
-- Best Fit
-- Worst Fit
-
-**Additional features:**
-- Memory block visualization.
-- Allocation and deallocation.
+- First Fit.
+- Best Fit.
+- Worst Fit.
+- Memory allocation and deallocation.
+- Memory fragmentation visualization.
 - Memory compaction.
-- Memory utilization monitoring.
-- Fragmentation demonstrations.
+- Reserved resources for emergency operations.
 
-### 🔄 Inter-Process Communication (IPC)
+### Inter-Process Communication
 
-The IPC Communication Center illustrates how simulated traffic-control processes exchange messages.
+- Process-to-process message passing.
+- Simulated message queues.
+- Queue monitoring and control.
+- Message delivery visualization.
+- Emergency coordination.
+- Communication backlog simulation.
 
-**Features include:**
-- Message passing between processes.
-- FIFO message queue.
-- Sender and receiver selection.
-- Message delivery tracking.
-- Queue capacity and overflow behavior.
-- Message inspection.
-- Communication scenarios.
-- IPC-related event logging.
+### Deadlock Management
 
-### 🔒 Deadlock Management
+TrafficOS provides an interactive environment where simulated junction controllers compete for shared resources.
 
-The Deadlock Control Center demonstrates resource contention and circular dependencies.
-
-**Features include:**
-- Exclusive resource locking.
-- Resource ownership visualization.
-- Wait-for graph.
-- Circular-wait detection.
-- Deadlock scenarios.
-- Detection, prevention, and cycle-avoidance modes.
-- Simulated recovery through victim selection and lock release.
-
-**Note:** The avoidance implementation demonstrates cycle avoidance for single-instance resources; it is not a complete Banker's Algorithm implementation.
-
-### 📊 Event Log & Observability
-
-A centralized console records and displays simulator-generated events.
-
-**Features include:**
-- Live event monitoring.
-- Search and category filters.
-- Inferred severity classification.
-- Detailed event inspection.
-- Event frequency visualization.
-- Temporary bookmarks.
-- CSV and JSON export.
-- Live-view freezing for investigation.
-
-The console helps users understand how decisions in one subsystem affect the wider simulation.
-
-### 📚 OS Concepts Learning Hub
-
-An educational section dedicated to explaining the operating-system concepts demonstrated in TrafficOS.
-
-It complements the interactive modules with conceptual explanations and learning resources.
-
-### 👨‍💻 Developer Hub
-
-A dedicated section presenting the project's architecture, contributors, implementation details, and development direction.
-
----
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
+| Strategy | Implementation |
 |---|---|
-| HTML5 | Website structure |
-| CSS3 | Responsive layouts and visual styling |
-| JavaScript (ES Modules) | Simulation logic and interaction |
-| HTML Canvas | Traffic map visualization |
-| SVG | Graphs and visual diagrams |
-| Service Worker | Offline caching support |
-| Web App Manifest | Progressive web app metadata |
-| Git & GitHub | Version control and collaboration |
-| GitHub Pages | Static website hosting |
+| Detection | Wait-for graph cycle detection and victim recovery |
+| Prevention | Global resource ordering |
+| Avoidance | Simplified pre-allocation cycle checking |
 
-The project uses a frontend-focused architecture without requiring a backend server.
+The avoidance implementation demonstrates the general principle of avoiding unsafe resource dependencies, rather than implementing the complete Banker's algorithm.
 
----
+### Progressive Web Application
 
-## 🏗️ System Architecture
-
-TrafficOS separates simulation logic from presentation and user interaction.
-
-**Core components:**
-
-1. **Application Controller** — Handles navigation, user interactions, and simulation controls.
-2. **Simulation State** — Maintains shared information about processes, threads, memory, events, and system activity.
-3. **Process Manager** — Manages simulated process and thread lifecycles.
-4. **CPU Scheduler** — Selects runnable threads according to the active scheduling algorithm.
-5. **Memory Manager** — Handles memory allocation and deallocation.
-6. **IPC Manager** — Manages simulated message communication.
-7. **Deadlock Manager** — Tracks resource ownership, waiting requests, and recovery.
-8. **Traffic Engine** — Updates the traffic environment and its simulated activity.
-9. **User Interface** — Presents interactive controls, dashboards, diagrams, and event information.
-
-These components work together to create an integrated educational environment.
+- Service worker integration.
+- Offline-capable static application.
+- PWA manifest.
+- Browser-based deployment.
+- No mandatory account or external API.
 
 ---
 
-## 📁 Project Structure
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[User Interface] --> B[Application Controller]
+
+    B --> C[Simulation Engine]
+
+    C --> D[Traffic Manager]
+    C --> E[Process Manager]
+    C --> F[CPU Scheduler]
+    C --> G[Memory Manager]
+    C --> H[IPC Manager]
+    C --> I[Deadlock Manager]
+
+    D --> J[Shared Simulation State]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
+
+    J --> K[UI Renderer]
+    J --> L[Event Console]
+    J --> M[Statistics and Visualization]
+
+    K --> A
+```
+
+### Architecture Principles
+
+- Modular JavaScript components.
+- Shared simulation state.
+- Centralized simulation update loop.
+- Separation of algorithm logic and user interface.
+- Interactive visualization of system behavior.
+- Client-side execution without a backend dependency.
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML5, CSS3 |
+| Programming | Vanilla JavaScript |
+| Visualization | HTML5 Canvas |
+| Application Architecture | Modular ES modules |
+| Offline Support | Service Worker, PWA |
+| Deployment | GitHub Pages |
+| CI/CD | GitHub Actions |
+| Version Control | Git |
+
+---
+
+## Simulation Scenarios
+
+### Normal Traffic
+
+Demonstrates routine process execution, scheduling and resource allocation within the urban network.
+
+### Rush Hour
+
+Increases traffic density to demonstrate congestion, scheduling competition and resource pressure.
+
+### Emergency Vehicle
+
+Introduces high-priority emergency operations to demonstrate priority scheduling, resource reservation and inter-process coordination.
+
+### System Fault
+
+Simulates junction controller failures to demonstrate process recovery and resource management.
+
+### Deadlock Scenario
+
+Demonstrates circular resource dependencies and allows users to experiment with alternative deadlock-handling strategies.
+
+---
+
+## Project Structure
 
 ```text
-traffic-os-pune/
-├── assets/                # Images and other static assets
-├── css/                   # Stylesheets
-├── js/                    # Simulation engines and UI modules
-├── index.html             # Main application entry point
-├── manifest.json          # Web app manifest
-├── service-worker.js      # Offline asset caching
-└── README.md              # Project documentation
+TrafficOS-Pune/
+│
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+│
+├── traffic-os-pune/
+│   ├── index.html
+│   ├── manifest.json
+│   ├── service-worker.js
+│   │
+│   ├── css/
+│   │   └── style.css
+│   │
+│   └── js/
+│       ├── app.js
+│       ├── state.js
+│       ├── simulation.js
+│       ├── traffic.js
+│       ├── processManager.js
+│       ├── processHub.js
+│       ├── scheduler.js
+│       ├── schedulerLab.js
+│       ├── memoryManager.js
+│       ├── memoryLab.js
+│       ├── ipcManager.js
+│       ├── ipcCenter.js
+│       ├── deadlock.js
+│       ├── deadlockCenter.js
+│       ├── eventConsole.js
+│       ├── osConcepts.js
+│       ├── developer.js
+│       └── ui.js
+│
+├── documents/
+└── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
-### Option 1: Use the Live Website
+TrafficOS Pune does not require a build process or a dedicated backend server.
 
-Open the live demo link above in a modern web browser.
-
-### Option 2: Run Locally
-
-**1. Clone the repository**
+### Clone the Repository
 
 ```bash
-git clone https://github.com/YagnamJoshi/REPOSITORY-NAME.git
+git clone https://github.com/YagnamJoshi/Traffic-OS-Pune_Traffic_SImulation.git
+cd Traffic-OS-Pune_Traffic_SImulation/traffic-os-pune
 ```
 
-**2. Open the project folder**
+### Start a Local Server
+
+Using Python:
 
 ```bash
-cd REPOSITORY-NAME/traffic-os-pune
+python -m http.server 8080
 ```
 
-**3. Start a local development server**
-
-If Python is installed:
-
-```bash
-python -m http.server 5500
-```
-
-**4. Open the application**
-
-Visit:
+Open the application at:
 
 ```text
-http://localhost:5500
+http://localhost:8080
 ```
 
-A local HTTP server is recommended because JavaScript modules and service workers may not function correctly when opening the HTML file directly through a `file://` URL.
+Running through a local HTTP server is recommended for ES module loading and service worker functionality.
 
 ---
 
-## 🧪 How to Use TrafficOS
+## Deployment
 
-**Step 1 — Start the Simulation**
+The repository contains a GitHub Actions workflow configured to deploy the `traffic-os-pune` application directory to GitHub Pages when changes are pushed to the `main` branch.
 
-Open the Simulation tab and press **Start** to begin traffic activity.
-
-**Step 2 — Explore Process Management**
-
-Inspect traffic-controller processes, process states, priorities, and threads.
-
-**Step 3 — Compare Scheduling Algorithms**
-
-Switch between FCFS, Round Robin, and Priority Scheduling to observe different scheduling behavior.
-
-**Step 4 — Experiment with Memory**
-
-Allocate and free memory using different strategies, then explore compaction.
-
-**Step 5 — Test IPC**
-
-Send messages between simulated processes and inspect queue and delivery behavior.
-
-**Step 6 — Explore Deadlocks**
-
-Generate resource contention, inspect the wait-for graph, and experiment with detection and recovery.
-
-**Step 7 — Investigate Events**
-
-Use the Event Log Console to examine recorded system activity and export results.
+No compilation or application build process is required.
 
 ---
 
-## 🎓 Operating System Concepts Covered
+## Educational Applications
 
-| OS Concept | TrafficOS Demonstration |
-|---|---|
-| Processes | Traffic junction controllers and coordination services |
-| Threads | Simulated units of execution |
-| Process states | Ready, running, waiting, and blocked states |
-| CPU scheduling | FCFS, Round Robin, and Priority |
-| Context switching | Switching between simulated running threads |
-| Memory allocation | First Fit, Best Fit, and Worst Fit |
-| Fragmentation | Free and occupied memory blocks |
-| Memory compaction | Rearrangement of allocated memory |
-| IPC | Message queues and process communication |
-| Synchronization | Resource ownership and exclusive locking |
-| Deadlock | Circular wait and resource contention |
-| Deadlock recovery | Simulated victim selection and lock release |
-| System logging | Event recording and inspection |
+TrafficOS Pune can be used to explore:
+
+- Operating system scheduling algorithms.
+- Process management and lifecycle states.
+- Resource allocation strategies.
+- Memory fragmentation.
+- Inter-process communication.
+- Deadlock conditions and recovery.
+- Priority preemption.
+- Interactions between concurrent system components.
+
+By combining multiple operating system concepts within a shared system, the project provides an alternative to isolated algorithm demonstrations.
 
 ---
 
-## 👥 Project Team
+## Technical Challenges
 
-### Yagnam Sanket Joshi
-**Project Lead & System Architect**
-
-Responsible for overall project direction, system architecture, module integration, and development coordination.
-
-### Aarush Shah
-**Frontend & UI Development**
-
-Responsible for frontend development, interface design, responsive layouts, and user experience.
-
-### Sharath Krishna
-**OS Algorithms & Simulation**
-
-Responsible for operating-system algorithms, simulation concepts, and related implementation.
+- Coordinating multiple simulation subsystems.
+- Maintaining consistent shared application state.
+- Implementing interactive scheduling and allocation algorithms.
+- Simulating shared resource contention.
+- Visualizing concurrent system behavior.
+- Managing communication between simulated processes.
+- Maintaining responsive browser-based rendering.
+- Supporting offline application functionality.
 
 ---
 
-## 💡 Educational Scope
+## Known Limitations
 
-TrafficOS Pune is an **educational simulation**, not a real operating system or a production traffic-control platform.
-
-Its processes and threads are JavaScript-based simulation objects rather than actual operating-system processes or kernel threads.
-
-CPU scheduling, memory management, IPC, and deadlock handling are implemented as conceptual models designed to demonstrate operating-system behavior.
-
-The traffic network is a fictionalized, Pune-inspired environment rather than a live representation of actual road conditions.
-
----
-
-## 🔮 Future Enhancements
-
-Potential improvements include:
-
-- 3D traffic map visualization.
-- Stronger integration between IPC messages and traffic signals.
-- Additional CPU scheduling algorithms.
-- More advanced memory management simulations.
-- Extended deadlock-avoidance algorithms.
-- Detailed performance comparisons between scheduling strategies.
-- More interactive learning exercises.
-- Improved simulation analytics and reporting.
+- The traffic network is a simplified educational model inspired by Pune, not a real-time city traffic management system.
+- Traffic routing uses breadth-first search rather than distance-optimized routing.
+- Deadlock resource contention is limited to selected junction controllers.
+- Deadlock avoidance uses simplified cycle checking rather than the complete Banker's algorithm.
+- Some simulation behavior is intentionally simplified for educational clarity.
+- Comprehensive automated algorithm and browser testing is a future improvement.
 
 ---
 
-## 🤝 Contributions
+## Future Improvements
 
-Suggestions, bug reports, and improvements are welcome.
-
-To contribute:
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make and test your changes.
-4. Submit a pull request explaining the improvement.
-
-Please keep changes consistent with the project's educational purpose and modular architecture.
-
----
-
-## 📌 Project Information
-
-**Project:** TrafficOS Pune  
-**Category:** Operating Systems / Educational Simulation  
-**Application Type:** Interactive Web Application  
-**Platform:** Modern Desktop and Mobile Browsers  
-**Development Approach:** Modular JavaScript Simulation
+- Implement the complete Banker's algorithm.
+- Introduce additional CPU scheduling algorithms.
+- Add paging and virtual memory demonstrations.
+- Improve road network routing.
+- Expand resource allocation scenarios.
+- Add interactive wait-for graph visualization.
+- Improve process inspection tools.
+- Add automated unit and integration tests.
+- Develop guided exercises for operating system students.
 
 ---
 
-## ⭐ Support the Project
+## Developer
 
-If you find TrafficOS Pune useful for learning operating-system concepts, consider starring the repository.
+### Yagnam Joshi
 
-Your feedback can help improve the simulation and make OS concepts more accessible.
+B.Tech Computer Science and Engineering  
+Specialization in Artificial Intelligence and Data Science
+
+[GitHub](https://github.com/YagnamJoshi) ·
+[LinkedIn](https://www.linkedin.com/in/yagnam-joshi-476a67413/)
+
+## Disclaimer
+
+TrafficOS Pune is an educational simulation and is not affiliated with any municipal traffic management authority.
+
+The traffic network and operating system representations are simplified for demonstration and learning purposes.
+
+## Licence
+
+A software licence has not yet been assigned.
 
 ---
 
-**TrafficOS Pune — Learning Operating Systems Through the Flow of a City.**
+<div align="center">
+
+**Learning operating systems through simulation.**
+
+</div>
