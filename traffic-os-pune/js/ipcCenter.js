@@ -40,6 +40,46 @@ function services() {
     }));
 }
 
+function refreshProcessDropdowns() {
+    const available = services();
+
+    const options = available.map(service => `
+        <option value="${safe(service.pid)}">
+            ${safe(service.pid)} — ${safe(service.name)}
+        </option>
+    `).join("");
+
+    const sender = $("ipc2-sender");
+    const receiver = $("ipc2-receiver");
+
+    if (!sender || !receiver) return;
+
+    const previousSender = sender.value;
+    const previousReceiver = receiver.value;
+
+    const currentPids = available.map(p => p.pid);
+    const existingPids = [...sender.options].map(o => o.value);
+
+    const changed =
+        currentPids.length !== existingPids.length ||
+        currentPids.some((pid, i) => pid !== existingPids[i]);
+
+    if (!changed) return;
+
+    sender.innerHTML = options;
+    receiver.innerHTML = options;
+
+    if (currentPids.includes(previousSender)) {
+        sender.value = previousSender;
+    }
+
+    if (currentPids.includes(previousReceiver)) {
+        receiver.value = previousReceiver;
+    } else if (available.length > 1) {
+        receiver.selectedIndex = 1;
+    }
+}
+
 function messageList(snapshot) {
     if (center.tab === "delivered") {
         return snapshot.delivered.slice().reverse();
@@ -462,19 +502,7 @@ function initialize() {
 
     page.prepend(root);
 
-    const available = services();
-
-    const options = available.map(service => `
-        <option value="${safe(service.pid)}">
-            ${safe(service.pid)} — ${safe(service.name)}
-        </option>
-    `).join("");
-
-    $("ipc2-sender").innerHTML = options;
-    $("ipc2-receiver").innerHTML = options;
-
-    $("ipc2-receiver").selectedIndex =
-        available.length > 1 ? 1 : 0;
+    refreshProcessDropdowns();
 
     $("ipc2-type").innerHTML =
         Object.values(IPC_TYPES).map(type => `
@@ -573,7 +601,10 @@ function initialize() {
     render();
 
     setInterval(() => {
-        if (page.classList.contains("active")) render();
+    if (page.classList.contains("active")) {
+        refreshProcessDropdowns();
+        render();
+    }
     }, 250);
 }
 

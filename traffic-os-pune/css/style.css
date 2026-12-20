@@ -5290,3 +5290,26 @@ pre {
 #page-processes .os-table-scroll table {
     min-width: 690px;
 }
+
+/* IPC dropdown visibility fix */
+
+#ipcCenter select {
+    width: 100%;
+    min-height: 48px;
+    color: #eaf4ff;
+    background-color: #0e1c30;
+    border: 1px solid #38516f;
+    border-radius: 10px;
+    padding: 10px 14px;
+    color-scheme: dark;
+}
+
+#ipcCenter select option {
+    color: #ffffff;
+    background-color: #14243b;
+}
+
+#ipcCenter select:focus {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
